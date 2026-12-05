@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://lobiol.github.io/sitemap.xml

@@ -1,0 +1,29 @@
+/* LOBIOL / INTERSECTION — procedural GPU-rendered sculpture. No remote dependencies. */
+(() => {
+  const canvas=document.getElementById('sculpture'); if(!canvas)return;
+  const stage=canvas.closest('.artifact'), motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false});
+  if(!gl)return;
+  const vertex=`attribute vec3 position;attribute vec3 normal;uniform vec2 spin;uniform float aspect;varying vec3 n;varying vec3 p;
+  void main(){float a=spin.x,b=spin.y;mat3 X=mat3(1.,0.,0.,0.,cos(a),sin(a),0.,-sin(a),cos(a));mat3 Y=mat3(cos(b),0.,-sin(b),0.,1.,0.,sin(b),0.,cos(b));p=Y*X*position;n=Y*X*normal;float z=6.8-p.z;gl_Position=vec4(p.x*2.65/aspect,p.y*2.65,1.02*z-2.1,z);}`;
+  const fragment=`precision mediump float;varying vec3 n;varying vec3 p;uniform vec3 tint;uniform float lightMode;
+  void main(){vec3 N=normalize(n);vec3 V=normalize(vec3(0.,0.,6.8)-p);vec3 R=reflect(-V,N);float f=pow(1.-max(dot(N,V),0.),3.);float strip=pow(max(0.,cos(R.x*6.+R.y*2.)),18.);float soft=pow(max(0.,dot(R,normalize(vec3(-.4,.8,.5)))),7.);float edge=pow(max(0.,dot(R,normalize(vec3(.8,-.2,.4)))),12.);float diffuse=max(dot(N,normalize(vec3(-.6,.7,1.))),0.);vec3 c=tint*(.08+.37*diffuse)+vec3(.75,.88,1.)*(strip*.65+soft*.88)+tint*edge*.8+mix(vec3(.12,.18,.22),vec3(.55),lightMode)*f; c=mix(c,c*.75+vec3(.07),lightMode);gl_FragColor=vec4(c,1.);}`;
+  function shader(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
+  let program;try{program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('link');}catch(e){console.warn(e);return;}
+  const center=t=>{const r=1.16+.49*Math.cos(3*t);return [r*Math.cos(2*t),r*Math.sin(2*t),.56*Math.sin(3*t)];};
+  const sub=(a,b)=>a.map((v,i)=>v-b[i]), norm=a=>{const l=Math.hypot(...a);return a.map(v=>v/l);},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const data=[],indices=[],U=256,W=44;
+  for(let i=0;i<=U;i++){const t=i/U*Math.PI*2,c=center(t),T=norm(sub(center(t+.001),center(t-.001))),B=norm(cross(T,[0,0,1])),N=cross(B,T);for(let j=0;j<=W;j++){let v=j/W*Math.PI*2,normal=N.map((x,k)=>x*Math.cos(v)+B[k]*Math.sin(v)),r=.29+.035*Math.cos(6*t+v);data.push(...c.map((x,k)=>x+normal[k]*r),...normal);if(i<U&&j<W){let a=i*(W+1)+j,b=a+W+1;indices.push(a,b,a+1,a+1,b,b+1);}}}
+  gl.useProgram(program);let buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);for(const [name,offset] of [['position',0],['normal',12]]){let l=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,24,offset);}let ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);
+  const uniform=n=>gl.getUniformLocation(program,n), spin=uniform('spin'),aspect=uniform('aspect'),tint=uniform('tint'),light=uniform('lightMode');
+  let x=.48,y=.18,tx=x,ty=y,drag=false,lastX=0,lastY=0,visible=true,raf=0,last=0,mode=0,paused=false;const colors=[[.65,.86,.40],[.28,.69,.95],[.76,.85,.53]];
+  function render(time=0){raf=0;if(!visible||document.hidden)return;let dt=Math.min((time-last)||16,50);last=time;if(!motion.matches&&!paused&&!drag)ty+=dt*.00018;x+=(tx-x)*.085;y+=(ty-y)*.085;gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform2f(spin,x,y);gl.uniform1f(aspect,canvas.width/canvas.height);gl.uniform3fv(tint,colors[mode]);gl.uniform1f(light,document.documentElement.dataset.colorScheme==='light'?1:0);gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);if(!motion.matches&&!paused||drag||Math.abs(tx-x)+Math.abs(ty-y)>.002)raf=requestAnimationFrame(render);}
+  function wake(){if(!raf)raf=requestAnimationFrame(render);}
+  function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));gl.viewport(0,0,canvas.width,canvas.height);wake();}
+  stage.classList.add('gpu-ready');new ResizeObserver(resize).observe(canvas);resize();
+  canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);wake();});canvas.addEventListener('pointermove',e=>{if(!drag)return;ty+=(e.clientX-lastX)*.012;tx+=(e.clientY-lastY)*.012;lastX=e.clientX;lastY=e.clientY;wake();});for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>{drag=false;wake();});
+  stage.querySelectorAll('[data-material]').forEach(button=>button.addEventListener('click',()=>{mode=Number(button.dataset.material);stage.querySelectorAll('[data-material]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));wake();}));
+  const pause=stage.querySelector('[data-pause]');pause.addEventListener('click',()=>{paused=!paused;pause.setAttribute('aria-pressed',String(paused));pause.textContent=paused?'Вращать':'Пауза';wake();});
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)wake();}).observe(stage);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();});motion.addEventListener('change',wake);new MutationObserver(wake).observe(document.documentElement,{attributes:true,attributeFilter:['data-color-scheme']});
+  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(raf);stage.classList.remove('gpu-ready');});
+})();

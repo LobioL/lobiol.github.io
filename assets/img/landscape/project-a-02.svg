@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1100" fill="none">
+<rect width="1600" height="1100" fill="#f3f1e8"/>
+<rect x="48" y="48" width="1504" height="1004" rx="16" fill="#faf9f4" stroke="#2b342d" stroke-width="2"/>
+<text x="92" y="104" fill="#29332b" font-family="Arial, sans-serif" font-size="31" font-weight="700">Чертёж 2. Ситуационная схема</text>
+<text x="92" y="142" fill="#697268" font-family="Arial, sans-serif" font-size="18">Проект А · демонстрационный чертёж-заглушка</text>
+<text x="1450" y="104" fill="#29332b" font-family="Arial, sans-serif" font-size="20" text-anchor="end">М 1:1000</text>
+<line x1="92" y1="168" x2="1508" y2="168" stroke="#9ba49b" stroke-width="1"/>
+<g transform="translate(1430 215)"><path d="M0 70L20 0L40 70L20 55Z" fill="#2f3a31"/><text x="20" y="-14" fill="#2f3a31" font-family="Arial" font-size="18" text-anchor="middle">С</text></g>
+<g transform="translate(112 930)"><rect width="210" height="10" fill="#2f3a31"/><rect x="70" width="70" height="10" fill="#faf9f4"/><text x="0" y="32" fill="#5c665d" font-family="Arial" font-size="13">0</text><text x="70" y="32" fill="#5c665d" font-family="Arial" font-size="13">25</text><text x="140" y="32" fill="#5c665d" font-family="Arial" font-size="13">50 м</text></g><rect x="170" y="230" width="1040" height="610" fill="#f7f6f0" stroke="#4d564e" stroke-width="2"/>
+<path d="M170 356H1210M170 505H1210M170 665H1210M352 230V840M584 230V840M842 230V840M1032 230V840" stroke="#c8cec7" stroke-width="1"/>
+<path d="M180 730C318 617 449 548 603 500C761 451 929 429 1200 300" stroke="#b8aa94" stroke-width="46"/>
+<path d="M180 730C318 617 449 548 603 500C761 451 929 429 1200 300" stroke="#6d665e" stroke-width="2" stroke-dasharray="14 11"/>
+<path d="M477 398C573 355 708 347 804 382C881 410 936 474 1000 530C1066 589 1085 657 1035 710C982 765 872 759 775 731C663 699 559 696 491 623C424 550 401 432 477 398Z" fill="#dfe7d8" stroke="#3e5140" stroke-width="4"/>
+<text x="714" y="555" fill="#3e5140" font-family="Arial" font-size="28" text-anchor="middle">ТЕРРИТОРИЯ ПРОЕКТА</text>
+
+<rect x="1080" y="890" width="428" height="120" fill="#ffffff" stroke="#2b342d" stroke-width="1.5"/>
+<line x1="1080" y1="930" x2="1508" y2="930" stroke="#2b342d"/>
+<line x1="1080" y1="970" x2="1508" y2="970" stroke="#2b342d"/>
+<line x1="1328" y1="890" x2="1328" y2="1010" stroke="#2b342d"/>
+<text x="1098" y="916" fill="#29332b" font-family="Arial, sans-serif" font-size="15" font-weight="700">Проект А</text>
+<text x="1098" y="956" fill="#29332b" font-family="Arial, sans-serif" font-size="14">Чертёж 2. Ситуационная схема</text>
+<text x="1098" y="996" fill="#697268" font-family="Arial, sans-serif" font-size="13">Учебный проект · Павел Кемпель</text>
+<text x="1418" y="950" fill="#29332b" font-family="Arial, sans-serif" font-size="19" text-anchor="middle">М 1:1000</text>
+<text x="1418" y="988" fill="#697268" font-family="Arial, sans-serif" font-size="13" text-anchor="middle">Лист</text>
+</svg>
